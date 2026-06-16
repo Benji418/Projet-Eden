@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pour Eden</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --noir: #0A0A0A;
+            --gris: #888888;
+            --blanc: #F8F8F2;
+            --rose: #E78AAE;
+            --rose-fonce: #b86b8b;
+            --or: #D4AF37;
+            --or-clair: #F4E4BC;
+            --or-fonce: #B8860B;
+            --card-bg: rgba(20, 20, 20, 0.85);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'TikTok Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--noir);
+            background-image: 
+                radial-gradient(circle at 30% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 70% 80%, rgba(231, 138, 174, 0.05) 0%, transparent 40%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+            color: var(--blanc);
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- CARTES (Style Instagram) --- */
+        .card-stack {
+            position: relative;
+            width: 100%;
+            min-height: 340px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            position: absolute;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 28px;
+            padding: 45px 35px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.03);
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            opacity: 0;
+            transform: translateY(30px) scale(0.92);
+            transition: opacity 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                        transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform, opacity;
+            backface-visibility: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .card.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            z-index: 10;
+        }
+
+        .card.hidden {
+            opacity: 0;
+            transform: translateY(-30px) scale(0.92);
+            z-index: 1;
+        }
+
+        .card-header {
+            position: absolute;
+            top: 30px;
+            left: 0; right: 0;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--rose);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        .card-text {
+            font-size: clamp(17px, 4.2vw, 24px);
+            font-weight: 500;
+            color: var(--blanc);
+            line-height: 1.8;
+            letter-spacing: 0.3px;
+            margin: auto;
+            padding-top: 10px;
+        }
+
+        .card-number {
+            position: absolute;
+            bottom: 25px;
+            right: 30px;
+            font-size: 10px;
+            color: #555;
+            font-weight: 500;
+            letter-spacing: 1px;
+            opacity: 0.6;
+        }
+
+        /* --- BOUTON --- */
+        .next-btn {
+            display: block;
+            margin: 25px auto 0;
+            padding: 16px 48px;
+            background: linear-gradient(135deg, var(--rose) 0%, var(--rose-fonce) 100%);
+            color: var(--blanc);
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'TikTok Sans', sans-serif;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 8px 24px rgba(231, 138, 174, 0.3);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+            -webkit-appearance: none;
+        }
+
+        .next-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transition: left 0.5s;
+        }
+
+        .next-btn:hover:not(:disabled)::before { left: 100%; }
+
+        .next-btn:disabled {
+            background: #1a1a1a;
+            color: #555;
+            cursor: not-allowed;
+            box-shadow: none;
+            border: 1px solid #2a2a2a;
+        }
+
+        .next-btn:active:not(:disabled) { transform: scale(0.96); }
+        .next-btn.hidden { display: none; }
+
+        /* --- COFFRES OR --- */
+        .chests-choice-wrapper {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            margin-top: 20px;
+            width: 100%;
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        .chests-choice-wrapper.show { display: flex; }
+        .chests-choice-wrapper.fade-out {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+            pointer-events: none;
+        }
+
+        .chests-wrapper {
+            display: flex;
+            gap: 35px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .chest-container {
+            position: relative;
+            width: 150px;
+            height: 130px;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            filter: drop-shadow(0 8px 16px rgba(212, 175, 55, 0.3));
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .chest-container:active { transform: scale(1.05) translateY(-5px); }
+
+        @media (hover: hover) {
+            .chest-container:hover { transform: scale(1.08) translateY(-8px); }
+        }
+
+        .chest {
+            position: relative;
+            width: 100%; height: 100%;
+            animation: float 3.5s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        /* Corps du coffre doré */
+        .chest-body {
+            position: absolute; bottom: 0; width: 100%; height: 85px;
+            background: linear-gradient(180deg, #E5C158 0%, var(--or) 40%, var(--or-fonce) 100%);
+            border-radius: 12px;
+            border: 1px solid rgba(184, 134, 11, 0.5);
+            box-shadow: 
+                inset 0 2px 8px rgba(255, 255, 255, 0.3),
+                inset 0 -4px 12px rgba(0, 0, 0, 0.2),
+                0 8px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Couvercle doré */
+        .chest-lid {
+            position: absolute; top: -2px; width: 100%; height: 42px;
+            background: linear-gradient(180deg, #F4E4BC 0%, #E5C158 50%, var(--or) 100%);
+            border-radius: 18px 18px 10px 10px;
+            border: 1px solid rgba(184, 134, 11, 0.5);
+            border-bottom: none;
+            transform-origin: bottom center;
+            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 
+                inset 0 2px 6px rgba(255, 255, 255, 0.4),
+                0 4px 12px rgba(212, 175, 55, 0.3);
+            backface-visibility: hidden;
+        }
+
+        .chest.open .chest-lid { transform: rotateZ(-95deg) scale(0.95); }
+
+        /* Serrure Rose */
+        .chest-lock {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--rose) 0%, var(--rose-fonce) 100%);
+            border-radius: 50%;
+            z-index: 10;
+            box-shadow: 
+                0 4px 12px rgba(231, 138, 174, 0.5),
+                inset 0 1px 3px rgba(255, 255, 255, 0.3);
+        }
+
+        .chest-lock::after {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 9px; height: 9px;
+            background: var(--noir);
+            border-radius: 50%;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .chest-glow {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150%; height: 150%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+        }
+
+        @media (hover: hover) {
+            .chest-container:hover .chest-glow {
+                opacity: 1;
+                animation: pulseGlow 2s ease-in-out infinite;
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.6; }
+        }
+
+        .chest-light {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, var(--or) 30%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease-out;
+            pointer-events: none;
+        }
+
+        .chest.open .chest-light {
+            opacity: 1;
+            animation: lightBurst 1s ease-out;
+        }
+
+        @keyframes lightBurst {
+            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0.5; }
+        }
+
+        /* --- PARTICULES & CONFETTIS --- */
+        .particles {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%; height: 100%;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute; width: 5px; height: 5px;
+            background: var(--or);
+            border-radius: 50%;
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+
+        .chest.open .particle { animation: particleBurst 1.4s ease-out forwards; }
+
+        @keyframes particleBurst {
+            0% { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            will-change: transform, opacity;
+        }
+
+        /* --- RÉSULTAT FINAL --- */
+        .chests-final-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 35px;
+            margin-top: 40px;
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        .chests-final-container.show { display: flex; }
+
+        .chests-title {
+            font-size: clamp(26px, 6.5vw, 36px);
+            font-weight: 700;
+            color: var(--blanc);
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .chests-subtitle {
+            font-size: 15px;
+            color: var(--gris);
+            text-align: center;
+            margin-top: -15px;
+            letter-spacing: 0.5px;
+            font-weight: 400;
+        }
+
+        .reward {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 260px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            opacity: 0;
+            z-index: 20;
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            pointer-events: none;
+        }
+
+        .chest.open ~ .reward {
+            animation: rewardAppear 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+            animation-delay: 0.5s;
+        }
+
+        @keyframes rewardAppear {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0) rotateZ(-8deg); }
+            60% { transform: translate(-50%, -130%) scale(1.1) rotateZ(3deg); }
+            100% { opacity: 1; transform: translate(-50%, -110%) scale(1) rotateZ(0deg); }
+        }
+
+        .reward-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--blanc);
+            line-height: 1.7;
+            letter-spacing: 0.2px;
+        }
+
+        .reward-text .emoji {
+            font-size: 26px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        /* --- RESPONSIVE & ACCESSIBILITÉ --- */
+        @media (max-width: 700px) {
+            body { padding: 16px; }
+            .card-text { font-size: 16px; }
+            .card { padding: 35px 25px; min-height: 280px; border-radius: 24px; }
+            .chests-wrapper { gap: 25px; }
+            .chest-container { width: 110px; height: 100px; }
+            .chest-body { height: 70px; }
+            .chest-lid { height: 35px; }
+            .chest-lock { width: 26px; height: 26px; }
+            .chest-lock::after { width: 7px; height: 7px; }
+            .next-btn { padding: 14px 38px; font-size: 15px; }
+            .reward { width: 230px; padding: 22px; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card-stack" id="cardStack"></div>
+
+        <div class="chests-choice-wrapper" id="chestsChoiceContainer">
+            <div class="chests-wrapper" id="chestsChoice">
+                <div class="chest-container" onclick="selectChest(1)">
+                    <div class="chest" id="chest-choice-1">
+                        <div class="chest-glow"></div>
+                        <div class="chest-light"></div>
+                        <div class="chest-lid"></div>
+                        <div class="chest-body"></div>
+                        <div class="chest-lock"></div>
+                        <div class="particles" id="particles-choice-1"></div>
+                    </div>
+                </div>
+                <div class="chest-container" onclick="selectChest(2)">
+                    <div class="chest" id="chest-choice-2">
+                        <div class="chest-glow"></div>
+                        <div class="chest-light"></div>
+                        <div class="chest-lid"></div>
+                        <div class="chest-body"></div>
+                        <div class="chest-lock"></div>
+                        <div class="particles" id="particles-choice-2"></div>
+                    </div>
+                </div>
+                <div class="chest-container" onclick="selectChest(3)">
+                    <div class="chest" id="chest-choice-3">
+                        <div class="chest-glow"></div>
+                        <div class="chest-light"></div>
+                        <div class="chest-lid"></div>
+                        <div class="chest-body"></div>
+                        <div class="chest-lock"></div>
+                        <div class="particles" id="particles-choice-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="next-btn" id="nextBtn" aria-label="Continuer" disabled>Choisis un coffre</button>
+
+        <div class="chests-final-container" id="chestsFinalContainer">
+            <div class="chests-title">Voyons voir</div>
+            <div class="chests-subtitle" id="resultSubtitle">Tu as choisi le coffre</div>
+            <div class="chests-wrapper" id="chestsResult">
+                <div class="chest-container" role="button" tabindex="0" onclick="openChest(1)" onkeydown="if(event.key==='Enter'||event.key===' ') openChest(1)" aria-label="Coffre 1">
+                    <div class="chest" id="chest1">
+                        <div class="chest-glow"></div>
+                        <div class="chest-light"></div>
+                        <div class="chest-lid"></div>
+                        <div class="chest-body"></div>
+                        <div class="chest-lock"></div>
+                        <div class="particles" id="particles1"></div>
+                    </div>
+                    <div class="reward" id="reward1">
+                        <div class="reward-text">
+                            <span class="emoji">✨</span>
+                            Un date avec moi.<br><br>
+                            Je sais.<br>
+                            La concurrence était rude.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chest-container" role="button" tabindex="0" onclick="openChest(2)" onkeydown="if(event.key==='Enter'||event.key===' ') openChest(2)" aria-label="Coffre 2">
+                    <div class="chest" id="chest2">
+                        <div class="chest-glow"></div>
+                        <div class="chest-light"></div>
+                        <div class="chest-lid"></div>
+                        <div class="chest-body"></div>
+                        <div class="chest-lock"></div>
+                        <div class="particles" id="particles2"></div>
+                    </div>
+                    <div class="reward" id="reward2">
+                        <div class="reward-text">
+                            <span class="emoji">🎭</span>
+                            Le droit de me donner un gage.<br><br>
+                            Une règle :<br>
+                            Dans les limites de ma dignité.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chest-container" role="button" tabindex="0" onclick="openChest(3)" onkeydown="if(event.key==='Enter'||event.key===' ') openChest(3)" aria-label="Coffre 3">
+                    <div class="chest" id="chest3">
+                        <div class="chest-glow"></div>
+                        <div class="chest-light"></div>
+                        <div class="chest-lid"></div>
+                        <div class="chest-body"></div>
+                        <div class="chest-lock"></div>
+                        <div class="particles" id="particles3"></div>
+                    </div>
+                    <div class="reward" id="reward3">
+                        <div class="reward-text">
+                            <span class="emoji">📦</span>
+                            Coffre vide.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cardsData = [
+            { type: 'choice', text: "Fais un choix, je t'explique juste après." },
+            { type: 'text', header: "Eden", text: "Au fait, il s'agit d'un petit programme que j'ai conçu." },
+            { type: 'text', text: "Je trouvais simplement l'idée plus intéressante qu'un simple message." },
+            { type: 'text', text: "Parce que ceux qui brillent méritent un peu plus qu'un simple message." },
+            { type: 'text', text: "Tu ne trouves pas ?" },
+            { type: 'text', text: "L'idée a fini par s'imposer toute seule dans ma tête." },
+            { type: 'text', text: "Bref." }
+        ];
+
+        let currentCard = 0;
+        let chestsOpened = 0;
+        let selectedChest = null;
+        let isAnimating = false;
+        let chestChoiceMade = false;
+        
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        const isLowPower = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+
+        function init() {
+            const cardStack = document.getElementById('cardStack');
+            
+            cardsData.forEach((cardData, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.id = `card${index}`;
+                
+                let cardContent = '';
+                if (cardData.header) {
+                    cardContent += `<div class="card-header">${cardData.header}</div>`;
+                }
+                cardContent += `<div class="card-text">${cardData.text}</div>`;
+                cardContent += `<div class="card-number">${index + 1}/${cardsData.length}</div>`;
+                
+                card.innerHTML = cardContent;
+                cardStack.appendChild(card);
+            });
+
+            updateCards();
+            document.getElementById('chestsChoiceContainer').classList.add('show');
+        }
+
+        function updateCards() {
+            cardsData.forEach((_, index) => {
+                const card = document.getElementById(`card${index}`);
+                if (index === currentCard) {
+                    card.classList.add('active');
+                    card.classList.remove('hidden');
+                } else if (index < currentCard) {
+                    card.classList.add('hidden');
+                    card.classList.remove('active');
+                } else {
+                    card.classList.remove('active', 'hidden');
+                }
+            });
+
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentCard === 0) {
+                nextBtn.textContent = chestChoiceMade ? "Continuer →" : "Choisis un coffre";
+                nextBtn.disabled = !chestChoiceMade;
+            } else if (currentCard < cardsData.length - 1) {
+                nextBtn.textContent = "Continuer →";
+                nextBtn.disabled = false;
+            } else {
+                nextBtn.textContent = "Ouvrir →";
+                nextBtn.disabled = false;
+            }
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (isAnimating) return;
+            if (currentCard === 0 && !chestChoiceMade) return;
+
+            if (currentCard < cardsData.length - 1) {
+                isAnimating = true;
+                
+                if (currentCard === 0) {
+                    const choiceContainer = document.getElementById('chestsChoiceContainer');
+                    choiceContainer.classList.add('fade-out');
+                    setTimeout(() => {
+                        choiceContainer.classList.remove('show');
+                        choiceContainer.classList.remove('fade-out');
+                    }, 500);
+                }
+
+                currentCard++;
+                updateCards();
+                setTimeout(() => { isAnimating = false; }, 600);
+            } else {
+                showFinalChests();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && !isAnimating && !document.getElementById('nextBtn').disabled) {
+                e.preventDefault();
+                document.getElementById('nextBtn').click();
+            }
+        });
+
+        function selectChest(num) {
+            if (chestChoiceMade) return;
+            selectedChest = num;
+            chestChoiceMade = true;
+            
+            const chosenChest = document.getElementById(`chest-choice-${num}`);
+            chosenChest.style.transform = 'scale(1.12) translateY(-12px)';
+            chosenChest.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+            chosenChest.style.filter = 'drop-shadow(0 0 20px rgba(212, 175, 55, 0.6))';
+            
+            setTimeout(() => updateCards(), 400);
+        }
+
+        function showFinalChests() {
+            document.getElementById('cardStack').style.display = 'none';
+            document.getElementById('nextBtn').classList.add('hidden');
+            document.getElementById('resultSubtitle').textContent = `Tu as choisi le coffre n°${selectedChest}`;
+            document.getElementById('chestsFinalContainer').classList.add('show');
+        }
+
+        function createParticles(chestNum) {
+            const particlesContainer = document.getElementById(`particles${chestNum}`);
+            const colors = ['#D4AF37', '#F4E4BC', '#E78AAE'];
+            const particleCount = isLowPower ? 10 : 16;
+            
+            particlesContainer.innerHTML = '';
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                const angle = (Math.PI * 2 * i) / particleCount;
+                const distance = 80 + Math.random() * 50;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                
+                particle.style.setProperty('--tx', `${tx}px`);
+                particle.style.setProperty('--ty', `${ty}px`);
+                particle.style.animationDelay = `${Math.random() * 0.2}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        function openChest(num) {
+            const chest = document.getElementById(`chest${num}`);
+            if (!chest.classList.contains('open')) {
+                chest.classList.add('open');
+                chestsOpened++;
+                createParticles(num);
+                if (chestsOpened === 1) setTimeout(createConfetti, 800);
+            }
+        }
+
+        function createConfetti() {
+            const colors = ['#D4AF37', '#E78AAE', '#F4E4BC'];
+            const confettiCount = isLowPower ? 25 : (isIOS ? 35 : 50);
+            
+            let created = 0;
+            const interval = setInterval(() => {
+                if (created >= confettiCount) { clearInterval(interval); return; }
+                
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.width = (Math.random() * 6 + 4) + 'px';
+                confetti.style.height = (Math.random() * 6 + 4) + 'px';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                document.body.appendChild(confetti);
+                
+                const duration = Math.random() * 1800 + 1200;
+                const rotation = Math.random() * 720;
+                
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotateZ(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight + 50}px) rotateZ(${rotation}deg)`, opacity: 0 }
+                ], { duration: duration, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' });
+
+                animation.onfinish = () => confetti.remove();
+                created++;
+            }, isLowPower ? 35 : 20);
+        }
+
+        window.addEventListener('orientationchange', () => setTimeout(() => window.scrollTo(0, 0), 100));
+        document.addEventListener('touchmove', function(event) {
+            if (event.touches.length > 1) event.preventDefault();
+        }, { passive: false });
+
+        init();
+    </script>
+</body>
+</html>
